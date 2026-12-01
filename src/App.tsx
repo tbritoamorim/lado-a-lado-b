@@ -112,6 +112,7 @@ function App() {
   const [authPassword, setAuthPassword] = useState('')
   const [authError, setAuthError] = useState('')
   const [authMessage, setAuthMessage] = useState('')
+  const [passwordRecoveryMode, setPasswordRecoveryMode] = useState(false)
   const [page, setPage] = useState<Page>('home')
   const [albums, setAlbums] = useState<Album[]>([])
   const [householdId, setHouseholdId] = useState<string | null>(null)
@@ -147,8 +148,14 @@ function App() {
       setSelectedUser(user ? (name.includes('matheus') ? 'Matheus' : name.includes('thiago') ? 'Thiago' : null) : null)
       setAuthLoading(false)
     })
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return
+      if (event === 'PASSWORD_RECOVERY') {
+        setPasswordRecoveryMode(true)
+        setAuthMode('login')
+        setAuthError('')
+        setAuthMessage('Choose a new password for your account.')
+      }
       const user = session?.user
       const name = String(user?.user_metadata?.display_name || user?.email?.split('@')[0] || '').toLowerCase()
       setSelectedUser(user ? (name.includes('matheus') ? 'Matheus' : name.includes('thiago') ? 'Thiago' : null) : null)
@@ -157,12 +164,41 @@ function App() {
     return () => { active = false; listener.subscription.unsubscribe() }
   }, [])
 
+  const requestPasswordReset = async () => {
+    if (!supabase) return
+    if (!authEmail.trim()) {
+      setAuthError('Enter your account email address first.')
+      return
+    }
+    setAuthBusy(true)
+    setAuthError('')
+    setAuthMessage('')
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(authEmail.trim(), {
+        redirectTo: window.location.origin,
+      })
+      if (error) throw error
+      setAuthMessage('Password reset link sent. Check your inbox (and spam folder).')
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Could not send the password reset email.')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
   const submitAuth = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!supabase) return
     setAuthBusy(true); setAuthError(''); setAuthMessage('')
     try {
-      if (authMode === 'signup') {
+      if (passwordRecoveryMode) {
+        const { error } = await supabase.auth.updateUser({ password: authPassword })
+        if (error) throw error
+        setPasswordRecoveryMode(false)
+        setAuthPassword('')
+        setAuthMessage('Password updated. You can now sign in with your new password.')
+        await supabase.auth.signOut()
+      } else if (authMode === 'signup') {
         const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword, options: { data: { display_name: authDisplayName } } })
         if (error) throw error
         if (!data.session) setAuthMessage('Account created. Check your email to confirm it, then sign in.')
@@ -604,17 +640,18 @@ function App() {
         <div className="auth-card">
           <div className="profile-brand"><span className="brand-mark"><span>A</span><i>/</i><span>B</span></span><span className="brand-name">Lado A <span>/</span> Lado B</span><span className="brand-caption">A SHARED MUSIC ARCHIVE</span></div>
           <p className="eyebrow">TWO SIDES, ONE COLLECTION</p>
-          <h1>{authMode === 'login' ? <>Welcome<br /><em>back.</em></> : <>Join the<br /><em>archive.</em></>}</h1>
-          <p className="profile-intro">{authMode === 'login' ? 'Sign in to your side of the archive.' : 'Create your personal account to join the shared archive.'}</p>
+          <h1>{passwordRecoveryMode ? <>Reset your<br /><em>password.</em></> : authMode === 'login' ? <>Welcome<br /><em>back.</em></> : <>Join the<br /><em>archive.</em></>}</h1>
+          <p className="profile-intro">{passwordRecoveryMode ? 'Choose a new password for your account.' : authMode === 'login' ? 'Sign in to your side of the archive.' : 'Create your personal account to join the shared archive.'}</p>
           <form className="auth-form" onSubmit={submitAuth}>
             {authMode === 'signup' && <label>Which side is yours?<select value={authDisplayName} onChange={(event) => setAuthDisplayName(event.target.value as 'Matheus' | 'Thiago')}><option value="Matheus">Matheus · Side A</option><option value="Thiago">Thiago · Side B</option></select></label>}
             <label>Email address<input type="email" autoComplete="email" required value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" /></label>
-            <label>Password<input type="password" autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} minLength={6} required value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 6 characters" /></label>
+            <label>{passwordRecoveryMode ? 'New password' : 'Password'}<input type="password" autoComplete={passwordRecoveryMode || authMode === 'signup' ? 'new-password' : 'current-password'} minLength={6} required value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 6 characters" /></label>
             {authError && <p className="spotify-error" role="alert">{authError}</p>}
             {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
-            <button className="button button-dark auth-submit" type="submit" disabled={authBusy}>{authBusy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'}</button>
+            <button className="button button-dark auth-submit" type="submit" disabled={authBusy}>{authBusy ? 'Please wait…' : passwordRecoveryMode ? 'Save new password' : authMode === 'login' ? 'Sign in' : 'Create account'}</button>
           </form>
-          <button className="button button-text auth-mode-toggle" type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); setAuthMessage('') }}>{authMode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>
+          {!passwordRecoveryMode && authMode === 'login' && <button className="button button-text auth-mode-toggle" type="button" onClick={() => void requestPasswordReset()} disabled={authBusy}>Forgot password?</button>}
+          {!passwordRecoveryMode && <button className="button button-text auth-mode-toggle" type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); setAuthMessage('') }}>{authMode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>}
         </div>
         <button className="profile-theme-toggle theme-toggle" onClick={toggleTheme} type="button" aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}><Icon name={darkMode ? 'sun' : 'moon'} size={18} /></button>
       </div>
