@@ -139,6 +139,12 @@ function App() {
 
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return }
+    const recoveryLink = window.location.hash.includes('type=recovery') || new URLSearchParams(window.location.search).get('type') === 'recovery'
+    if (recoveryLink) {
+      setPasswordRecoveryMode(true)
+      setAuthMode('login')
+      setAuthMessage('Choose a new password for your account.')
+    }
     let active = true
     supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return
@@ -513,7 +519,7 @@ function App() {
 
   const importSpotifyAlbum = async (item: any) => {
     setSpotifyError('')
-    if (!selectedUser) { setSpotifyError('Your profile is not ready. Please refresh the page and try again.'); return }
+    if (!selectedUser && !passwordRecoveryMode) { setSpotifyError('Your profile is not ready. Please refresh the page and try again.'); return }
     if (!supabase) { setSpotifyError('The database is not configured. Check the Supabase environment settings.'); return }
     if (!householdId) { setSpotifyError('The shared archive is not ready yet. Wait for it to finish loading, then try again.'); return }
     if (albums.some((album) => album.spotifyId === item.id)) { setSpotifyError('This album is already in the archive.'); return }
