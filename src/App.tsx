@@ -139,7 +139,7 @@ function App() {
 
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return }
-    const recoveryLink = window.location.hash.includes('type=recovery') || new URLSearchParams(window.location.search).get('type') === 'recovery'
+    const recoveryLink = window.location.hash.includes('type=recovery') || new URLSearchParams(window.location.search).get('type') === 'recovery' || new URLSearchParams(window.location.search).get('reset-password') === '1'
     if (recoveryLink) {
       setPasswordRecoveryMode(true)
       setAuthMode('login')
@@ -181,7 +181,7 @@ function App() {
     setAuthMessage('')
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(authEmail.trim(), {
-        redirectTo: window.location.origin,
+        redirectTo: `${window.location.origin}/?reset-password=1`,
       })
       if (error) throw error
       setAuthMessage('Password reset link sent. Check your inbox (and spam folder).')
@@ -201,6 +201,7 @@ function App() {
         const { error } = await supabase.auth.updateUser({ password: authPassword })
         if (error) throw error
         setPasswordRecoveryMode(false)
+        window.history.replaceState({}, document.title, window.location.pathname)
         setAuthPassword('')
         setAuthMessage('Password updated. You can now sign in with your new password.')
         await supabase.auth.signOut()
@@ -640,7 +641,7 @@ function App() {
 
   if (!supabaseConfigured || !supabase) return <div className="app-shell profile-screen"><div className="auth-card"><p className="eyebrow">SETUP REQUIRED</p><h1>Connect the<br /><em>archive.</em></h1><p className="profile-intro">Add your Supabase project URL and publishable key to .env.local, then restart Vite.</p></div></div>
 
-  if (!selectedUser) {
+  if (!selectedUser && !passwordRecoveryMode) {
     return (
       <div className={darkMode ? 'app-shell dark-mode profile-screen' : 'app-shell profile-screen'}>
         <div className="auth-card">
@@ -650,7 +651,7 @@ function App() {
           <p className="profile-intro">{passwordRecoveryMode ? 'Choose a new password for your account.' : authMode === 'login' ? 'Sign in to your side of the archive.' : 'Create your personal account to join the shared archive.'}</p>
           <form className="auth-form" onSubmit={submitAuth}>
             {authMode === 'signup' && <label>Which side is yours?<select value={authDisplayName} onChange={(event) => setAuthDisplayName(event.target.value as 'Matheus' | 'Thiago')}><option value="Matheus">Matheus · Side A</option><option value="Thiago">Thiago · Side B</option></select></label>}
-            <label>Email address<input type="email" autoComplete="email" required value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" /></label>
+            {!passwordRecoveryMode && <label>Email address<input type="email" autoComplete="email" required value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" /></label>}
             <label>{passwordRecoveryMode ? 'New password' : 'Password'}<input type="password" autoComplete={passwordRecoveryMode || authMode === 'signup' ? 'new-password' : 'current-password'} minLength={6} required value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 6 characters" /></label>
             {authError && <p className="spotify-error" role="alert">{authError}</p>}
             {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
