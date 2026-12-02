@@ -316,7 +316,7 @@ function App() {
 
   const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())
   const spotifyClientId = '715afe287ac54a53823b9c29084e8f4a'
-  const spotifyRedirectUri = import.meta.env.DEV ? 'http://127.0.0.1:5173/callback' : `${window.location.origin}/callback`
+  const spotifyRedirectUri = `${window.location.origin}/callback`
   const spotifyStorageKey = (user: 'Matheus' | 'Thiago') => `lado-ab-spotify-${user}`
   const spotifyScopes = 'user-read-private'
   const pageTitle = navItems.find((item) => item.id === page)?.label ?? (page === 'collections' ? 'Collections' : 'Statistics')
@@ -449,8 +449,25 @@ function App() {
       const verifier = window.sessionStorage.getItem('lado-ab-spotify-verifier')
       window.history.replaceState({}, document.title, '/')
       if (params.get('error')) { setToast('Spotify authorization was cancelled.'); window.sessionStorage.removeItem('lado-ab-spotify-callback-processing'); return }
-      if (!code || !savedState || returnedState !== savedState || !verifier || (user !== 'Matheus' && user !== 'Thiago')) {
-        setToast('Could not verify Spotify sign-in. Please try again.'); window.sessionStorage.removeItem('lado-ab-spotify-callback-processing'); return
+      if (!code) {
+        setToast('Spotify did not return an authorization code. Please try connecting again.')
+        window.sessionStorage.removeItem('lado-ab-spotify-callback-processing')
+        return
+      }
+      if (!savedState || !verifier || !user) {
+        setToast('Spotify returned to a different site address. Open the archive using the same address and try connecting again.')
+        window.sessionStorage.removeItem('lado-ab-spotify-callback-processing')
+        return
+      }
+      if (returnedState !== savedState) {
+        setToast('Spotify sign-in verification did not match. Please start the connection again in this tab.')
+        window.sessionStorage.removeItem('lado-ab-spotify-callback-processing')
+        return
+      }
+      if (user !== 'Matheus' && user !== 'Thiago') {
+        setToast('Could not identify which archive profile to connect. Please select your profile and try again.')
+        window.sessionStorage.removeItem('lado-ab-spotify-callback-processing')
+        return
       }
       try {
         const response = await fetch('https://accounts.spotify.com/api/token', {
