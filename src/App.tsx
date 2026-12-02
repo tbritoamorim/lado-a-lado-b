@@ -133,6 +133,21 @@ function AlbumCard({ album, onSelect }: { album: Album; onSelect: (album: Album)
   )
 }
 
+function SkeletonBlock({ className = '' }: { className?: string }) {
+  return <span className={'skeleton-block ' + className} aria-hidden="true" />
+}
+
+function ArchiveSkeleton({ page }: { page: Page }) {
+  if (page === 'home') return <div className="archive-skeleton" aria-label="Loading home">
+    <section className="skeleton-hero"><div><SkeletonBlock className="skeleton-eyebrow" /><SkeletonBlock className="skeleton-title" /><SkeletonBlock className="skeleton-copy" /><SkeletonBlock className="skeleton-copy short" /></div><SkeletonBlock className="skeleton-stamp" /></section>
+    <div className="skeleton-metrics">{[1,2,3,4].map((n) => <div key={n}><SkeletonBlock className="skeleton-number" /><SkeletonBlock className="skeleton-label" /></div>)}</div>
+    <div className="skeleton-home-columns"><div><SkeletonBlock className="skeleton-heading" /><SkeletonBlock className="skeleton-feature" /><SkeletonBlock className="skeleton-heading activity" />{[1,2,3].map((n) => <div className="skeleton-activity" key={n}><SkeletonBlock className="skeleton-thumb" /><div><SkeletonBlock className="skeleton-line" /><SkeletonBlock className="skeleton-line short" /></div></div>)}</div><aside><SkeletonBlock className="skeleton-heading" />{[1,2,3].map((n) => <div className="skeleton-activity" key={n}><SkeletonBlock className="skeleton-thumb" /><div><SkeletonBlock className="skeleton-line" /><SkeletonBlock className="skeleton-line short" /></div></div>)}<SkeletonBlock className="skeleton-feature side" /></aside></div>
+  </div>
+  if (page === 'my-library' || page === 'his-library' || page === 'our-collection') return <div className="archive-skeleton"><SkeletonBlock className="skeleton-eyebrow" /><SkeletonBlock className="skeleton-page-title" /><SkeletonBlock className="skeleton-copy" /><div className="skeleton-toolbar"><SkeletonBlock className="skeleton-search" /><SkeletonBlock className="skeleton-filter" /></div><div className="skeleton-album-grid">{Array.from({length:8},(_,n)=><div key={n}><SkeletonBlock className="skeleton-cover" /><SkeletonBlock className="skeleton-line" /><SkeletonBlock className="skeleton-line short" /></div>)}</div></div>
+  if (page === 'recommendations') return <div className="archive-skeleton"><SkeletonBlock className="skeleton-eyebrow" /><SkeletonBlock className="skeleton-page-title" /><SkeletonBlock className="skeleton-copy" /><SkeletonBlock className="skeleton-form" /><div className="skeleton-two-columns">{[1,2].map((n)=><div key={n}><SkeletonBlock className="skeleton-heading" />{[1,2].map((m)=><div className="skeleton-activity" key={m}><SkeletonBlock className="skeleton-thumb" /><div><SkeletonBlock className="skeleton-line" /><SkeletonBlock className="skeleton-line short" /></div></div>)}</div>)}</div></div>
+  return <div className="archive-skeleton"><SkeletonBlock className="skeleton-eyebrow" /><SkeletonBlock className="skeleton-page-title" /><SkeletonBlock className="skeleton-copy" /><div className="skeleton-metrics">{[1,2,3,4].map((n)=><div key={n}><SkeletonBlock className="skeleton-number" /><SkeletonBlock className="skeleton-label" /></div>)}</div><SkeletonBlock className="skeleton-feature" /></div>
+}
+
 function App() {
   const [selectedUser, setSelectedUser] = useState<'Matheus' | 'Thiago' | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
@@ -866,7 +881,6 @@ function App() {
 
       <main className="main-area">
         {databaseError && <div className="database-error" role="alert">{databaseError}</div>}
-        {databaseLoading && <div className="database-loading">Loading your archive…</div>}
         <header className="topbar">
           <button className="mobile-menu" onClick={() => setMobileNavOpen((open) => !open)} aria-label="Toggle navigation"><Icon name="menu" /></button>
           <div className="breadcrumbs"><span>THE ARCHIVE</span><span className="breadcrumb-slash">/</span><strong>{pageTitle.toUpperCase()}</strong></div>
@@ -874,6 +888,7 @@ function App() {
         </header>
 
         <div className="page-content">
+          {databaseLoading ? <ArchiveSkeleton page={page} /> : <>
           {page === 'home' && (
             <>
               <section className="home-intro">
@@ -943,6 +958,7 @@ function App() {
           {page === 'stats' && (
             <section className="subpage"><p className="eyebrow">THE NUMBERS BEHIND THE NOISE</p><h1>By the numbers</h1><p className="page-intro">A few patterns from the music we've been sharing.</p><div className="stats-grid"><div className="stat-card"><span>ALBUMS CATALOGED</span><strong>{albums.length}</strong><small>Across both libraries</small></div><div className="stat-card"><span>SHARED ALBUMS</span><strong>{albums.filter((album) => album.mine && album.his).length}</strong><small>On both shelves</small></div><div className="stat-card"><span>AVERAGE YOUR RATING</span><strong>4.6</strong><small>Out of 5 stars</small></div><div className="stat-card"><span>AVERAGE HIS RATING</span><strong>4.4</strong><small>Out of 5 stars</small></div></div><div className="genre-panel"><div className="section-heading"><div><p className="eyebrow">A SHARED SOUND</p><h2>Genres in the archive</h2></div></div>{[['Indie rock',82],['Art rock',66],['Dream pop',52],['Shoegaze',38],['Post-punk',29]].map(([genre, value]) => <div className="genre-row" key={genre as string}><span>{genre}</span><div className="genre-track"><i style={{ width: `${value}%` }} /></div><small>{value}%</small></div>)}</div></section>
           )}
+          </>}
         </div>
         <footer className="page-footer"><span>LADO A / LADO B</span><span>MADE OF MUSIC & MEMORY</span><span>VOL. 01 — 2026</span></footer>
       </main>
