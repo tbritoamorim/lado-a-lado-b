@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import './App.css'
 import { supabase, supabaseConfigured } from './lib/supabase'
 
@@ -687,7 +687,7 @@ function App() {
     }
   }
 
-  const sendRecommendation = async (event: React.FormEvent<HTMLFormElement>) => {
+  const sendRecommendation = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!supabase || !householdId || !otherUserId || !recommendAlbumId) {
       setRecommendError('Choose an album and make sure both profiles are in the shared archive.')
@@ -831,7 +831,7 @@ function App() {
         <div className="sidebar-rule" />
         <p className="nav-label">YOUR ARCHIVE</p>
         <nav className="main-nav" aria-label="Main navigation">
-          {navItems.map((item) => <button key={item.id} className={page === item.id ? 'nav-item active' : 'nav-item'} onClick={() => navigate(item.id)}><Icon name={item.icon} size={18} /><span>{item.label}</span>{item.id === 'recommendations' && <span className="nav-count">{recommendations.filter((item) => item.recommendedTo === otherUserId && item.status === 'pending').length}</span>}</button>)}
+          {navItems.map((item) => <button key={item.id} className={page === item.id ? 'nav-item active' : 'nav-item'} onClick={() => navigate(item.id)}><Icon name={item.icon} size={18} /><span>{item.label}</span>{item.id === 'recommendations' && <span className="nav-count">{recommendations.filter((item) => item.recommendedTo !== otherUserId && item.status === 'pending').length}</span>}</button>)}
         </nav>
         <p className="nav-label secondary-nav-label">MORE TO EXPLORE</p>
         <nav className="main-nav" aria-label="More navigation">
@@ -899,7 +899,7 @@ function App() {
             <p className="page-intro">Send a record across the aisle, with a note about why it deserves a listen.</p>
             <form className="recommend-compose" onSubmit={sendRecommendation}>
               <div className="recommend-compose-heading"><div><p className="eyebrow">PASS IT ALONG</p><h2>Recommend an album</h2></div><Icon name="send" size={22} /></div>
-              <label>Choose from the archive<select required value={recommendAlbumId} onChange={(event) => setRecommendAlbumId(event.target.value)}><option value="">Select an album…</option>{albums.filter((album) => !recommendations.some((item) => item.albumId === album.id && item.recommendedBy !== otherUserId)).map((album) => <option key={album.id} value={album.id}>{album.title} — {album.artist}</option>)}</select></label>
+              <label>Choose from the archive<select required value={recommendAlbumId} onChange={(event) => setRecommendAlbumId(event.target.value)}><option value="">Select an album…</option>{albums.filter((album) => !recommendations.some((item) => item.albumId === album.id && item.recommendedTo === otherUserId)).map((album) => <option key={album.id} value={album.id}>{album.title} — {album.artist}</option>)}</select></label>
               <label>A little message <textarea value={recommendMessage} onChange={(event) => setRecommendMessage(event.target.value)} placeholder="What made you think they'd love this one?" rows={3} maxLength={300} /></label>
               {recommendError && <p className="spotify-error" role="alert">{recommendError}</p>}
               <button className="button button-dark" type="submit" disabled={recommendBusy || !otherUserId || !albums.length}>{recommendBusy ? 'Sending…' : 'Send recommendation'} <Icon name="arrow" size={14} /></button>
@@ -910,7 +910,7 @@ function App() {
                 <div className="recommendation-list">{recommendations.filter((item) => item.recommendedTo !== otherUserId).map((item) => { const album = albums.find((entry) => entry.id === item.albumId); if (!album) return null; const sender = selectedUser === 'Matheus' ? 'Thiago' : 'Matheus'; return <article className="recommendation-card" key={item.id}><button className="recommendation-row" type="button" onClick={() => setSelectedAlbum(album)}><Artwork album={album} /><span className="recommendation-row-copy"><strong>{album.title}</strong><small>{album.artist}</small><small>From {sender} · {formatActivityDate(item.createdAt)}</small>{item.message && <small className="recommendation-message">“{item.message}”</small>}</span><span className={item.status === 'listened' ? 'tag tag-done' : item.status === 'dismissed' ? 'tag' : 'tag tag-pending'}>{item.status === 'listened' ? 'Listened' : item.status === 'dismissed' ? 'Dismissed' : 'Waiting'}</span></button>{item.status === 'pending' && <div className="recommendation-actions"><button className="button button-dark button-small" type="button" onClick={() => void updateRecommendationStatus(item, 'listened')}>Mark listened</button><button className="button button-text button-small" type="button" onClick={() => void updateRecommendationStatus(item, 'dismissed')}>Dismiss</button></div>}</article> })}{!recommendations.some((item) => item.recommendedTo !== otherUserId) && <div className="empty-state"><p>Nothing waiting on your side.</p><span>When the other person recommends an album, it'll appear here.</span></div>}</div>
               </div>
               <div><div className="section-heading"><div><p className="eyebrow">ACROSS THE AISLE</p><h2>Sent by you</h2></div></div>
-                <div className="recommendation-list">{recommendations.filter((item) => item.recommendedBy !== otherUserId).map((item) => { const album = albums.find((entry) => entry.id === item.albumId); if (!album) return null; return <button className="recommendation-row sent-recommendation" type="button" key={item.id} onClick={() => setSelectedAlbum(album)}><Artwork album={album} /><span className="recommendation-row-copy"><strong>{album.title}</strong><small>{album.artist}</small><small>Sent {formatActivityDate(item.createdAt)}</small>{item.message && <small className="recommendation-message">“{item.message}”</small>}</span><span className={item.status === 'listened' ? 'tag tag-done' : item.status === 'dismissed' ? 'tag' : 'tag tag-pending'}>{item.status === 'listened' ? 'Listened' : item.status === 'dismissed' ? 'Dismissed' : 'Waiting'}</span></button> })}{!recommendations.some((item) => item.recommendedBy !== otherUserId) && <div className="empty-state"><p>You haven't sent anything yet.</p><span>Choose an album above to pass it along.</span></div>}</div>
+                <div className="recommendation-list">{recommendations.filter((item) => item.recommendedTo === otherUserId).map((item) => { const album = albums.find((entry) => entry.id === item.albumId); if (!album) return null; return <button className="recommendation-row sent-recommendation" type="button" key={item.id} onClick={() => setSelectedAlbum(album)}><Artwork album={album} /><span className="recommendation-row-copy"><strong>{album.title}</strong><small>{album.artist}</small><small>Sent {formatActivityDate(item.createdAt)}</small>{item.message && <small className="recommendation-message">“{item.message}”</small>}</span><span className={item.status === 'listened' ? 'tag tag-done' : item.status === 'dismissed' ? 'tag' : 'tag tag-pending'}>{item.status === 'listened' ? 'Listened' : item.status === 'dismissed' ? 'Dismissed' : 'Waiting'}</span></button> })}{!recommendations.some((item) => item.recommendedTo === otherUserId) && <div className="empty-state"><p>You haven't sent anything yet.</p><span>Choose an album above to pass it along.</span></div>}</div>
               </div>
             </div>
           </section>
