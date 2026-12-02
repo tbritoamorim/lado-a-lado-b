@@ -23,3 +23,52 @@ button, input { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 ::selection { background: #d8b9ae; color: var(--ink); }
+
+/* Archive-wide scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #b8aa98 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  min-height: 34px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: #b8aa98;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #8f3f38;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.dark-mode *,
+.app-shell.dark-mode * {
+  scrollbar-color: #5c6259 transparent;
+}
+
+.dark-mode *::-webkit-scrollbar-thumb,
+.app-shell.dark-mode *::-webkit-scrollbar-thumb {
+  background: #5c6259;
+  background-clip: padding-box;
+}
+
+.dark-mode *::-webkit-scrollbar-thumb:hover,
+.app-shell.dark-mode *::-webkit-scrollbar-thumb:hover {
+  background: #c47c6c;
+  background-clip: padding-box;
+}
