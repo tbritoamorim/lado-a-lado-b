@@ -669,6 +669,13 @@ function App() {
         listenedByMe: false, listenedByHim: false, spotifyId: inserted.spotify_id, addedBy: authData.user.id,
       }
       setAlbums((current) => [album, ...current])
+      setActivityItems((current) => [{
+        id: `shelf-${inserted.id}-${authData.user.id}`,
+        userName: selectedUser || 'You',
+        action: 'added',
+        album,
+        createdAt: new Date().toISOString(),
+      }, ...current].slice(0, 8))
       setSpotifyError('')
       setToast(`“${item.name}” added to your library`)
     } catch (error) {
