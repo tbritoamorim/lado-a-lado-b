@@ -4,84 +4,10 @@ import './App.css'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import matheusAvatar from './assets/avatars/matheus.jpg'
 import thiagoAvatar from './assets/avatars/thiago.jpg'
+import { catalogLyrics, navItems } from './constants'
+import { formatActivityDate } from './lib/format'
+import type { Page, SpotifyAlbumDetails, Album, ActivityEvent, Recommendation } from './types'
 
-type Page = 'home' | 'my-library' | 'his-library' | 'recommendations' | 'our-collection' | 'collections' | 'stats'
-type SpotifyAlbumDetails = {
-  albumType: string
-  releaseDate: string
-  releaseDatePrecision: string
-  totalTracks: number
-  spotifyUrl: string
-  tracks: Array<{ id: string; name: string; trackNumber: number; discNumber: number; durationMs: number; explicit: boolean }>
-  trackTotal: number
-}
-
-type Album = {
-  id: string
-  title: string
-  artist: string
-  year: number
-  genre: string
-  cover: string
-  coverLabel: string
-  myRating?: number
-  hisRating?: number
-  mine: boolean
-  his: boolean
-  listenedByMe: boolean
-  listenedByHim: boolean
-  recommendedBy?: 'me' | 'him'
-  note?: string
-  spotifyId?: string
-  spotifyDetails?: SpotifyAlbumDetails
-  addedBy?: string
-}
-
-type ActivityEvent = {
-  id: string
-  userName: string
-  action: string
-  album: Album
-  createdAt: string
-  detail?: string
-}
-
-type Recommendation = {
-  id: string
-  albumId: string
-  recommendedBy: string
-  recommendedTo: string
-  message: string
-  status: 'pending' | 'listened' | 'dismissed'
-  createdAt: string
-}
-
-const formatActivityDate = (value: string) => {
-  const timestamp = new Date(value).getTime()
-  if (!Number.isFinite(timestamp)) return ''
-  const seconds = Math.round((timestamp - Date.now()) / 1000)
-  const ranges: Array<[Intl.RelativeTimeFormatUnit, number]> = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]
-  const formatter = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
-  for (const [unit, size] of ranges) {
-    if (Math.abs(seconds) >= size) return formatter.format(Math.round(seconds / size), unit)
-  }
-  return 'just now'
-}
-
-
-const catalogLyrics = [
-  { text: "Just 'cause you feel it doesn't mean it's there.", song: "Weird Fishes/Arpeggi", artist: "Radiohead" },
-  { text: "When the sun hits.", song: "When the Sun Hits", artist: "Slowdive" },
-  { text: "I wanna be forgotten.", song: "You Only Live Once", artist: "The Strokes" },
-]
-
-const navItems: { id: Page; label: string; icon: string }[] = [
-  { id: 'home', label: 'Home', icon: 'home' },
-  { id: 'my-library', label: 'My library', icon: 'library' },
-  { id: 'his-library', label: 'His library', icon: 'user' },
-  { id: 'recommendations', label: 'Recommendations', icon: 'send' },
-  { id: 'our-collection', label: 'Our collection', icon: 'disc' },
-]
 
 function Icon({ name, size = 18 }: { name: string; size?: number }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
