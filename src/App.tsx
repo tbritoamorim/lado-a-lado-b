@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { FormEvent } from 'react'
 import './App.css'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import Icon from './components/Icon'
@@ -9,6 +9,21 @@ import AlbumCard from './components/AlbumCard'
 import ArchiveSkeleton from './components/skeletons/ArchiveSkeleton'
 import matheusAvatar from './assets/avatars/matheus.jpg'
 import thiagoAvatar from './assets/avatars/thiago.jpg'
+import {
+  base64Url,
+  createCodeChallenge,
+  exchangeSpotifyCode,
+  readSpotifyConnection,
+  refreshSpotifyToken,
+  saveSpotifyConnection,
+  spotifyStorageKey,
+} from './lib/spotify/auth'
+import {
+  fetchSpotifyAlbumDetails,
+  fetchSpotifyProfile,
+  findSpotifyAlbumId,
+  searchSpotifyAlbums as fetchSpotifyAlbumSearch,
+} from './lib/spotify/api'
 import { catalogLyrics, navItems } from './constants'
 import { formatActivityDate } from './lib/format'
 import type { Page, SpotifyAlbumDetails, Album, ActivityEvent, Recommendation } from './types'
@@ -289,46 +304,15 @@ function App() {
   const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())
   const spotifyClientId = '715afe287ac54a53823b9c29084e8f4a'
   const spotifyRedirectUri = `${window.location.origin}/callback`
-  const spotifyStorageKey = (user: 'Matheus' | 'Thiago') => `lado-ab-spotify-${user}`
   const spotifyScopes = 'user-read-private'
   const pageTitle = navItems.find((item) => item.id === page)?.label ?? (page === 'collections' ? 'Collections' : 'Statistics')
-  const base64Url = (bytes: Uint8Array) => {
-    let binary = ''
-    bytes.forEach((byte) => { binary += String.fromCharCode(byte) })
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-  }
-
-  const createCodeChallenge = async (verifier: string) => {
-    const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
-    return base64Url(new Uint8Array(digest))
-  }
-
-  const readSpotifyConnection = (user: 'Matheus' | 'Thiago') => {
-    try { return JSON.parse(window.localStorage.getItem(spotifyStorageKey(user)) || 'null') } catch { return null }
-  }
-
-  const saveSpotifyConnection = (user: 'Matheus' | 'Thiago', value: any) => {
-    try { window.localStorage.setItem(spotifyStorageKey(user), JSON.stringify(value)) } catch { /* storage may be unavailable */ }
-  }
-
-  const refreshSpotifyToken = async (connection: any) => {
-    if (!connection?.refreshToken) throw new Error('Reconnect Spotify to continue.')
-    const response = await fetch('https://accounts.spotify.com/api/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: connection.refreshToken, client_id: spotifyClientId }),
-    })
-    const data = await response.json()
-    if (!response.ok) throw new Error(data.error_description || 'Spotify session expired. Please reconnect.')
-    return { ...connection, accessToken: data.access_token, expiresAt: Date.now() + data.expires_in * 1000, refreshToken: data.refresh_token || connection.refreshToken }
-  }
 
   const getSpotifyConnection = async () => {
     if (!selectedUser) throw new Error('Choose a profile first.')
     let connection = readSpotifyConnection(selectedUser)
     if (!connection?.accessToken) throw new Error('Connect this profile to Spotify first.')
     if (connection.expiresAt < Date.now() + 60000) {
-      connection = await refreshSpotifyToken(connection)
+      connection = await refreshSpotifyToken(connection, spotifyClientId)      
       saveSpotifyConnection(selectedUser, connection)
       setSpotifyAccount({ displayName: connection.displayName, id: connection.id })
     }
@@ -354,49 +338,14 @@ function App() {
       setSpotifyDetailsError('')
       try {
         const connection = await getSpotifyConnection()
-        const headers = { Authorization: `Bearer ${connection.accessToken}` }
         let spotifyId = selectedAlbum.spotifyId
         if (!spotifyId) {
-          const query = `album:"${selectedAlbum.title}" artist:"${selectedAlbum.artist.split(',')[0]}"`
-          const searchResponse = await fetch(`https://api.spotify.com/v1/search?type=album&limit=10&q=${encodeURIComponent(query)}`, { headers })
-          const searchData = await searchResponse.json()
-          if (!searchResponse.ok) throw new Error(searchData.error?.message || 'Could not find this album on Spotify.')
-          const normalize = (value: string) => value.toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]/gu, '')
-          const expectedTitle = normalize(selectedAlbum.title)
-          const expectedArtist = normalize(selectedAlbum.artist.split(',')[0])
-          const match = (searchData.albums?.items || []).find((item: any) =>
-            normalize(item.name) === expectedTitle &&
-            (item.artists || []).some((artist: any) => normalize(artist.name) === expectedArtist)
-          )
-          if (!match) throw new Error('Could not find an exact Spotify match for this album.')
-          spotifyId = match.id
+          spotifyId = await findSpotifyAlbumId(selectedAlbum.title, selectedAlbum.artist, connection.accessToken)
         }
-        const [albumResponse, tracksResponse] = await Promise.all([
-          fetch(`https://api.spotify.com/v1/albums/${spotifyId}`, { headers }),
-          fetch(`https://api.spotify.com/v1/albums/${spotifyId}/tracks?limit=50`, { headers }),
-        ])
-        const [albumData, tracksData] = await Promise.all([albumResponse.json(), tracksResponse.json()])
-        if (!albumResponse.ok) throw new Error(albumData.error?.message || 'Could not load album details from Spotify.')
-        if (!tracksResponse.ok) throw new Error(tracksData.error?.message || 'Could not load the album tracklist.')
-        const details: SpotifyAlbumDetails = {
-          albumType: albumData.album_type || 'album',
-          releaseDate: albumData.release_date || '',
-          releaseDatePrecision: albumData.release_date_precision || 'year',
-          totalTracks: albumData.total_tracks ?? tracksData.total ?? 0,
-          spotifyUrl: albumData.external_urls?.spotify || `https://open.spotify.com/album/${spotifyId}`,
-          tracks: (tracksData.items || []).map((track: any) => ({
-            id: track.id,
-            name: track.name,
-            trackNumber: track.track_number,
-            discNumber: track.disc_number,
-            durationMs: track.duration_ms,
-            explicit: Boolean(track.explicit),
-          })),
-          trackTotal: tracksData.total ?? albumData.total_tracks ?? 0,
-        }
+        const details = await fetchSpotifyAlbumDetails(spotifyId, connection.accessToken)
         if (!cancelled) {
-          setSelectedAlbum((current) => current?.id === selectedAlbum.id ? { ...current, spotifyId, spotifyDetails: details, year: Number(details.releaseDate.slice(0, 4)) || current.year, cover: albumData.images?.[0]?.url || current.cover } : current)
-          setAlbums((current) => current.map((album) => album.id === selectedAlbum.id ? { ...album, spotifyId, spotifyDetails: details, year: Number(details.releaseDate.slice(0, 4)) || album.year, cover: albumData.images?.[0]?.url || album.cover } : album))
+          setSelectedAlbum((current) => current?.id === selectedAlbum.id ? { ...current, spotifyId, spotifyDetails: details, year: Number(details.releaseDate.slice(0, 4)) || current.year, cover: details.images?.[0]?.url || current.cover } : current)
+          setAlbums((current) => current.map((album) => album.id === selectedAlbum.id ? { ...album, spotifyId, spotifyDetails: details, year: Number(details.releaseDate.slice(0, 4)) || album.year, cover: details.images?.[0]?.url || album.cover } : album))
         }
       } catch (error) {
         if (!cancelled) setSpotifyDetailsError(error instanceof Error ? error.message : 'Could not load Spotify album details.')
@@ -442,17 +391,9 @@ function App() {
         return
       }
       try {
-        const response = await fetch('https://accounts.spotify.com/api/token', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ client_id: spotifyClientId, grant_type: 'authorization_code', code, redirect_uri: spotifyRedirectUri, code_verifier: verifier }),
-        })
-        const data = await response.json()
-        if (!response.ok) throw new Error(data.error_description || 'Spotify sign-in failed.')
-        const profileResponse = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: `Bearer ${data.access_token}` } })
-        const profile = await profileResponse.json()
-        if (!profileResponse.ok) throw new Error(profile.error?.message || 'Could not read the Spotify profile.')
-        const connection = { accessToken: data.access_token, refreshToken: data.refresh_token, expiresAt: Date.now() + data.expires_in * 1000, id: profile.id, displayName: profile.display_name || profile.id }
+        const data = await exchangeSpotifyCode(code, spotifyRedirectUri, verifier, spotifyClientId)
+        const profile = await fetchSpotifyProfile(data.access_token)
+        const connection = { accessToken: data.access_token, refreshToken: data.refresh_token, expiresAt: Date.now() + data.expires_in * 1000, id: profile.id, displayName: profile.display_name || profile.id }  
         saveSpotifyConnection(user, connection)
         window.localStorage.setItem('lado-ab-user', user)
         setSelectedUser(user)
@@ -497,10 +438,8 @@ function App() {
     setSpotifyError('')
     try {
       const connection = await getSpotifyConnection()
-      const response = await fetch(`https://api.spotify.com/v1/search?type=album&limit=10&q=${encodeURIComponent(spotifyQuery.trim())}`, { headers: { Authorization: `Bearer ${connection.accessToken}` } })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error?.message || 'Spotify search failed.')
-      setSpotifyResults(data.albums?.items || [])
+      const results = await fetchSpotifyAlbumSearch(spotifyQuery, connection.accessToken)      
+      setSpotifyResults(results)
     } catch (error) {
       setSpotifyError(error instanceof Error ? error.message : 'Spotify search failed.')
       setSpotifyResults([])

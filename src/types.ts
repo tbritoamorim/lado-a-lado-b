@@ -8,6 +8,7 @@ export type SpotifyAlbumDetails = {
   spotifyUrl: string
   tracks: Array<{ id: string; name: string; trackNumber: number; discNumber: number; durationMs: number; explicit: boolean }>
   trackTotal: number
+  images: { url: string }[]
 }
 
 export type Album = {
