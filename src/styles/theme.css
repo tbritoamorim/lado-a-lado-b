@@ -77,6 +77,47 @@
 .dark-mode .page-footer { color: #888d83; }
 .dark-mode .aside-note small { color: #9b9e93; }
 
+/* Profile selection */
+.dark-mode.profile-screen {
+  background: radial-gradient(ellipse at 50% 42%, #292c27 0%, transparent 58%), var(--paper);
+}
+.dark-mode .profile-intro { color: #b8b6aa; }
+.dark-mode .profile-card { background: #202422; border-color: var(--line); }
+.dark-mode .profile-card:hover { border-color: #9d7164; box-shadow: 0 12px 30px #0003; }
+.dark-mode .profile-card-caption, .dark-mode .profile-footer { color: #999b91; }
+.dark-mode .profile-avatar-matheus { background: #59483c; color: #f0d6c1; }
+.dark-mode .profile-avatar-thiago { background: #414c40; color: #d5e1ce; }
+.dark-mode .profile-switch { color: var(--ink); border-color: #555b54; }
+
+/* Spotify */
+.dark-mode .spotify-search input { background: #171918; border-color: var(--line); color: var(--ink); }
+
+/* Authentication */
+.dark-mode .auth-form input,
+.dark-mode .auth-form select {
+  background: #202422;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+/* Activity */
+.dark-mode .activity-item:hover { background: rgba(226, 160, 141, .06); }
+.dark-mode .activity-item .activity-detail { color: #aaa99e; }
+
+/* Recommendations */
+.dark-mode .recommend-compose { background: #202422; }
+.dark-mode .recommend-compose select,
+.dark-mode .recommend-compose textarea {
+  background: #171918;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+/* Skeleton */
+.dark-mode .skeleton-block:after {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent);
+}
+
 @media (max-width: 560px) {
   .topbar-actions { gap: 10px; }
   .theme-toggle { width: 34px; height: 34px; }
