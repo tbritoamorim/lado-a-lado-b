@@ -6,6 +6,10 @@ import './styles/covers.css'
 import './styles/buttons.css'
 import './styles/navigation.css';
 import './styles/topbar.css';
+import './styles/components/controls.css';
+import "./styles/pages/home.css";
+import "./styles/pages/library.css";
+
 import { supabase, supabaseConfigured } from './lib/supabase'
 import HomePage from './pages/HomePage'
 import LibraryPage from './pages/LibraryPage'
