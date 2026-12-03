@@ -7,8 +7,23 @@ import './styles/buttons.css'
 import './styles/navigation.css';
 import './styles/topbar.css';
 import './styles/components/controls.css';
+import './styles/components/spotify.css';
+import './styles/components/spotify-album.css';
+import './styles/components/activity.css';
+import './styles/components/recommend-compose.css';
+import './styles/components/skeleton.css';
+import './styles/components/modal.css';
+import './styles/components/toast.css';
+import './styles/components/shared.css';
 import "./styles/pages/home.css";
 import "./styles/pages/library.css";
+import "./styles/pages/recommendations.css";
+import "./styles/pages/collections.css";    
+import "./styles/pages/stats.css";      
+import './styles/pages/auth.css';    
+import './styles/pages/profile.css';
+import './styles/theme.css';
+
 
 import { supabase, supabaseConfigured } from './lib/supabase'
 import HomePage from './pages/HomePage'

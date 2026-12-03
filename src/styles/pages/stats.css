@@ -1,0 +1,78 @@
+/* Statistics cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 27px;
+}
+
+.stat-card {
+  padding: 17px;
+  border: 1px solid var(--line);
+  background: #f8f5ee;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.stat-card span {
+  font: 8px var(--mono);
+  color: #8d8679;
+  letter-spacing: .7px;
+  font-size: 10px;
+}
+
+.stat-card strong {
+  font: 31px var(--serif);
+  color: var(--red-dark);
+}
+
+.stat-card small {
+  font-size: 11px;
+  color: #8d8679;
+}
+
+/* Genre distribution */
+.genre-panel {
+  border: 1px solid var(--line);
+  background: #f8f5ee;
+  padding: 20px;
+}
+
+.genre-panel .section-heading {
+  margin-bottom: 21px;
+}
+
+.genre-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 35px;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0;
+  font-size: 10px;
+  color: #716b60;
+}
+
+.genre-row small {
+  text-align: right;
+  color: #9a9387;
+  font: 8px var(--mono);
+}
+
+.genre-track {
+  height: 5px;
+  background: #e8e2d8;
+}
+
+.genre-track i {
+  display: block;
+  height: 100%;
+  background: #9b5549;
+}
+
+/* Responsive */
+@media (max-width: 560px) {
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

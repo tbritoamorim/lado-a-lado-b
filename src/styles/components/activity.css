@@ -1,0 +1,17 @@
+/* Recent activity timeline */
+.activity-item {
+  width: 100%;
+  padding: 10px 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  cursor: pointer;
+}
+.activity-item:hover { background: rgba(133, 64, 57, .045); }
+.activity-item:focus-visible { outline: 2px solid var(--accent, #a66b5b); outline-offset: 2px; }
+.activity-item .activity-dot { flex: 0 0 6px; }
+.activity-item .activity-detail { display: block; margin-top: 4px; color: #8e877b; font-style: italic; }

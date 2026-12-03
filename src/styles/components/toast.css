@@ -1,0 +1,16 @@
+/* Toast notifications */
+.toast {
+  position: fixed;
+  z-index: 30;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 17px;
+  background: var(--ink);
+  color: #f8f4ec;
+  box-shadow: 0 8px 30px #0002;
+  font-size: 11px;
+}
+.toast svg { color: #c5a58e; }

@@ -1,0 +1,21 @@
+/* Shared recommendations */
+.recommend-compose { display: grid; gap: 15px; max-width: 720px; margin: 30px 0 42px; padding: 24px; border: 1px solid var(--line); background: var(--paper-light); }
+.recommend-compose-heading { display: flex; align-items: center; justify-content: space-between; color: var(--red); }
+.recommend-compose-heading h2 { margin: 4px 0 0; color: var(--ink); font: 500 25px var(--serif); }
+.recommend-compose label { display: grid; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.recommend-compose select, .recommend-compose textarea { width: 100%; box-sizing: border-box; padding: 12px 13px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
+.recommend-compose textarea { resize: vertical; }
+.recommend-compose select:focus, .recommend-compose textarea:focus { outline: 1px solid var(--red); border-color: var(--red); }
+.recommend-hint { margin: 0; color: var(--muted); font-size: 11px; }
+.recommendation-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 42px; }
+.recommendation-columns .section-heading { margin-bottom: 15px; }
+.recommendation-card { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.recommendation-card .recommendation-row { border: 0; }
+.recommendation-actions { display: flex; gap: 8px; padding: 4px 0 0 76px; }
+.recommendation-message { display: block; margin-top: 6px; color: var(--muted); font-style: italic; white-space: normal; }
+.sent-recommendation { border-bottom: 1px solid var(--line); }
+
+@media (max-width: 760px) {
+  .recommendation-columns { grid-template-columns: 1fr; gap: 30px; }
+  .recommend-compose { padding: 18px; }
+}
