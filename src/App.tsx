@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import './App.css'
+import './styles/layout.css'
+import './styles/covers.css'
+import './styles/buttons.css'
+import './styles/navigation.css';
+import './styles/topbar.css';
 import { supabase, supabaseConfigured } from './lib/supabase'
 import HomePage from './pages/HomePage'
 import LibraryPage from './pages/LibraryPage'

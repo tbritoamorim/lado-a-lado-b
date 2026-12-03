@@ -1,0 +1,15 @@
+
+.artwork { aspect-ratio: 1; width: 100%; min-width: 0; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #f4eee3; isolation: isolate; }
+.artwork-grain { position: absolute; inset: 0; opacity: .19; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; z-index: -1; }
+.artwork-label { max-width: 90%; white-space: pre-line; text-align: center; font: 600 clamp(12px, 1.4vw, 19px)/1.08 var(--mono); letter-spacing: .07em; text-shadow: 0 1px 12px #0004; }
+.artwork-caption { position: absolute; bottom: 9px; left: 10px; right: 10px; text-align: center; font: 7px var(--mono); letter-spacing: 1px; text-transform: uppercase; opacity: .75; }
+.artwork-large .artwork-label { font-size: clamp(17px, 2vw, 26px); }
+.cover-strokes { background: radial-gradient(ellipse at 52% 44%, #c5a28a 0 14%, transparent 15%), linear-gradient(135deg, #5b3a36, #bb785f 48%, #342b2c); }
+.cover-rainbows { background: linear-gradient(135deg, #d5a3a0, #9c777e 28%, #444c59 29% 47%, #d0b47e 48% 64%, #64716a 65%); color: #27251f; }
+.cover-souvlaki { background: radial-gradient(ellipse at 50% 48%, #b7b4a5 0 5%, #696d68 6% 15%, transparent 16%), linear-gradient(145deg, #d0c8b6, #69716b 52%, #333e40); color: #f5eee2; }
+.cover-romance { background: radial-gradient(circle at 65% 35%, #e4a477 0 8%, transparent 9%), linear-gradient(145deg, #8e2f2d, #d06c50 50%, #422e39); }
+.cover-bloom { background: radial-gradient(ellipse at 50% 42%, #e4c5a2 0 13%, transparent 14%), linear-gradient(135deg, #536f75, #a6a58b 48%, #334c53); }
+.cover-poly { background: repeating-linear-gradient(135deg, #e3c66f 0 12px, #b54f3f 12px 24px, #3e6258 24px 36px, #292f37 36px 48px); }
+.cover-panchiko { background: linear-gradient(145deg, #1c282a, #61706b 50%, #a9a08a); }
+.cover-isthisit { background: radial-gradient(ellipse at 50% 48%, #d7b59b 0 19%, transparent 20%), linear-gradient(145deg, #3b3430, #886e5b 55%, #1f2525); }
+.cover-heaven { background: radial-gradient(circle at 50% 48%, #e4c2d0 0 12%, transparent 13%), linear-gradient(145deg, #9a7eaa, #d0a8c0 45%, #3f4b70); }

@@ -1,0 +1,37 @@
+
+.button {
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid transparent;
+  padding: 0 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.button-dark { background: var(--ink); color: #f8f4ec; }
+.button-dark:hover { background: var(--red-dark); }
+.button-outline { border-color: #cfc8bb; background: transparent; color: var(--ink); }
+.button-outline:hover { border-color: var(--red); color: var(--red); }
+.button-text { background: transparent; color: var(--red); padding-inline: 10px; }
+.button-text:hover { background: #eee6dc; }
+.button-light { background: #f4eee4; color: var(--ink); }
+.button-light:hover { background: white; }
+.button-small { min-height: 34px; padding-inline: 13px; font-size: 10px; }
+.dark-mode .button-outline { border-color: #555b54; color: var(--ink); }
+.dark-mode .button-outline:hover { border-color: var(--red); color: var(--red); }
+.dark-mode .button-dark { background: #e8e0d4; color: #242521; }
+.dark-mode .button-dark:hover { background: #d7b5a6; }
+.dark-mode .button-text { color: #e2a08d; }
+.dark-mode .button-text:hover { background: #302b28; }
+.dark-mode .button-light { background: #e8e0d4; color: #242521; }
+.dark-mode .theme-toggle { color: #e4c6a9; border-color: #555b54; }
+.dark-mode .theme-toggle:hover { background: #303632; }
+
+@media (max-width: 560px) {
+  .theme-toggle { width: 34px; height: 34px; }
+}
