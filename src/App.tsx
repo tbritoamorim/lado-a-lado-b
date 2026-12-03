@@ -3,10 +3,14 @@ import type { FormEvent } from 'react'
 import './App.css'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import HomePage from './pages/HomePage'
+import LibraryPage from './pages/LibraryPage'
+import RecommendationsPage from './pages/RecommendationsPage'
+import CollectionsPage from './pages/CollectionsPage'
+import StatsPage from './pages/StatsPage'
+import AuthPage from './pages/AuthPage'
 import Icon from './components/Icon'
 import Artwork from './components/Artwork'
 import Rating from './components/Rating'
-import AlbumCard from './components/AlbumCard'
 import ArchiveSkeleton from './components/skeletons/ArchiveSkeleton'
 import Sidebar from './components/layout/Sidebar'
 import Topbar from './components/layout/Topbar'
@@ -140,21 +144,6 @@ function App() {
     setRandomAlbum(choices[Math.floor(Math.random() * choices.length)])
   }
 
-  const renderLibrary = () => (
-    <>
-      <div className="page-heading-row">
-        <div><p className="eyebrow">THE RECORD SHELF</p><h1>{pageTitle}</h1><p className="page-intro">{page === 'our-collection' ? 'The records that have found a home on both sides.' : 'A growing collection of records worth keeping.'}</p></div>
-        <button className="button button-dark" onClick={() => setShowAdd(true)}><Icon name="plus" size={16} /> Add an album</button>
-      </div>
-      <div className="library-toolbar">
-        <label className="search-box"><Icon name="search" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search albums, artists, genres..." /></label>
-        <div className="filter-pills">{['All albums', 'Listened', 'Unlistened', 'Rated'].map((item) => <button key={item} className={filter === item ? 'filter-pill active' : 'filter-pill'} onClick={() => setFilter(item)}>{item}</button>)}</div>
-      </div>
-      <div className="results-line"><span>{visibleAlbums.length} RECORDS</span><span>Recently added <span aria-hidden="true">⌄</span></span></div>
-      {visibleAlbums.length ? <div className="album-grid">{visibleAlbums.map((album) => <AlbumCard key={album.id} album={album} onSelect={setSelectedAlbum} />)}</div> : <div className="empty-state"><p>No records found.</p><span>Try another search or filter.</span></div>}
-    </>
-  )
-
   const switchUser = async () => {
     if (supabase) await supabase.auth.signOut()
     setSelectedUser(null); setAlbums([]); setRecommendations([]); setOtherUserId(null); setHouseholdId(null); setSelectedAlbum(null); setRandomAlbum(null); setShowAdd(false)
@@ -166,25 +155,26 @@ function App() {
 
   if (!selectedUser && !passwordRecoveryMode) {
     return (
-      <div className={darkMode ? 'app-shell dark-mode profile-screen' : 'app-shell profile-screen'}>
-        <div className="auth-card">
-          <div className="profile-brand"><span className="brand-mark"><span>A</span><i>/</i><span>B</span></span><span className="brand-name">Lado A <span>/</span> Lado B</span><span className="brand-caption">A SHARED MUSIC ARCHIVE</span></div>
-          <p className="eyebrow">TWO SIDES, ONE COLLECTION</p>
-          <h1>{passwordRecoveryMode ? <>Reset your<br /><em>password.</em></> : authMode === 'login' ? <>Welcome<br /><em>back.</em></> : <>Join the<br /><em>archive.</em></>}</h1>
-          <p className="profile-intro">{passwordRecoveryMode ? 'Choose a new password for your account.' : authMode === 'login' ? 'Sign in to your side of the archive.' : 'Create your personal account to join the shared archive.'}</p>
-          <form className="auth-form" onSubmit={submitAuth}>
-            {authMode === 'signup' && <label>Which side is yours?<select value={authDisplayName} onChange={(event) => setAuthDisplayName(event.target.value as 'Matheus' | 'Thiago')}><option value="Matheus">Matheus · Side A</option><option value="Thiago">Thiago · Side B</option></select></label>}
-            {!passwordRecoveryMode && <label>Email address<input type="email" autoComplete="email" required value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} placeholder="you@example.com" /></label>}
-            <label>{passwordRecoveryMode ? 'New password' : 'Password'}<input type="password" autoComplete={passwordRecoveryMode || authMode === 'signup' ? 'new-password' : 'current-password'} minLength={6} required value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} placeholder="At least 6 characters" /></label>
-            {authError && <p className="spotify-error" role="alert">{authError}</p>}
-            {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
-            <button className="button button-dark auth-submit" type="submit" disabled={authBusy}>{authBusy ? 'Please wait…' : passwordRecoveryMode ? 'Save new password' : authMode === 'login' ? 'Sign in' : 'Create account'}</button>
-          </form>
-          {!passwordRecoveryMode && authMode === 'login' && <button className="button button-text auth-mode-toggle" type="button" onClick={() => void requestPasswordReset()} disabled={authBusy}>Forgot password?</button>}
-          {!passwordRecoveryMode && <button className="button button-text auth-mode-toggle" type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); setAuthMessage('') }}>{authMode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>}
-        </div>
-        <button className="profile-theme-toggle theme-toggle" onClick={toggleTheme} type="button" aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}><Icon name={darkMode ? 'sun' : 'moon'} size={18} /></button>
-      </div>
+      <AuthPage
+        darkMode={darkMode}
+        passwordRecoveryMode={passwordRecoveryMode}
+        authMode={authMode}
+        authDisplayName={authDisplayName}
+        authEmail={authEmail}
+        authPassword={authPassword}
+        authError={authError}
+        authMessage={authMessage}
+        authBusy={authBusy}
+        onSetAuthMode={setAuthMode}
+        onSetAuthDisplayName={setAuthDisplayName}
+        onSetAuthEmail={setAuthEmail}
+        onSetAuthPassword={setAuthPassword}
+        onSetAuthError={setAuthError}
+        onSetAuthMessage={setAuthMessage}
+        onSubmitAuth={submitAuth}
+        onRequestPasswordReset={() => void requestPasswordReset()}
+        onToggleTheme={toggleTheme}
+      />
     )
   }
 
@@ -227,38 +217,46 @@ function App() {
               onSelectAlbum={setSelectedAlbum}
             />
           )}
-
-          {(page === 'my-library' || page === 'his-library' || page === 'our-collection') && renderLibrary()}
+            {(page === 'my-library' || page === 'his-library' || page === 'our-collection') && (
+              <LibraryPage
+                page={page}
+                pageTitle={pageTitle}
+                visibleAlbums={visibleAlbums}
+                search={search}
+                filter={filter}
+                onSearchChange={setSearch}
+                onFilterChange={setFilter}
+                onAddAlbum={() => setShowAdd(true)}
+                onSelectAlbum={setSelectedAlbum}
+              />
+            )}
 
           {page === 'recommendations' && (
-            <section className="subpage recommendations-page">
-            <p className="eyebrow">MUSIC, PASSED BACK AND FORTH</p><h1>Recommendations</h1>
-            <p className="page-intro">Send a record across the aisle, with a note about why it deserves a listen.</p>
-            <form className="recommend-compose" onSubmit={sendRecommendation}>
-              <div className="recommend-compose-heading"><div><p className="eyebrow">PASS IT ALONG</p><h2>Recommend an album</h2></div><Icon name="send" size={22} /></div>
-              <label>Choose from the archive<select required value={recommendAlbumId} onChange={(event) => setRecommendAlbumId(event.target.value)}><option value="">Select an album…</option>{albums.filter((album) => !recommendations.some((item) => item.albumId === album.id && item.recommendedTo === otherUserId)).map((album) => <option key={album.id} value={album.id}>{album.title} — {album.artist}</option>)}</select></label>
-              <label>A little message <textarea value={recommendMessage} onChange={(event) => setRecommendMessage(event.target.value)} placeholder="What made you think they'd love this one?" rows={3} maxLength={300} /></label>
-              {recommendError && <p className="spotify-error" role="alert">{recommendError}</p>}
-              <button className="button button-dark" type="submit" disabled={recommendBusy || !otherUserId || !albums.length}>{recommendBusy ? 'Sending…' : 'Send recommendation'} <Icon name="arrow" size={14} /></button>
-              {!otherUserId && <p className="recommend-hint">The other person needs to join the shared archive before you can send a recommendation.</p>}
-            </form>
-            <div className="recommendation-columns">
-              <div><div className="section-heading"><div><p className="eyebrow">ON YOUR SIDE</p><h2>Waiting for you</h2></div></div>
-                <div className="recommendation-list">{recommendations.filter((item) => item.recommendedTo !== otherUserId).map((item) => { const album = albums.find((entry) => entry.id === item.albumId); if (!album) return null; const sender = selectedUser === 'Matheus' ? 'Thiago' : 'Matheus'; return <article className="recommendation-card" key={item.id}><button className="recommendation-row" type="button" onClick={() => setSelectedAlbum(album)}><Artwork album={album} /><span className="recommendation-row-copy"><strong>{album.title}</strong><small>{album.artist}</small><small>From {sender} · {formatActivityDate(item.createdAt)}</small>{item.message && <small className="recommendation-message">“{item.message}”</small>}</span><span className={item.status === 'listened' ? 'tag tag-done' : item.status === 'dismissed' ? 'tag' : 'tag tag-pending'}>{item.status === 'listened' ? 'Listened' : item.status === 'dismissed' ? 'Dismissed' : 'Waiting'}</span></button>{item.status === 'pending' && <div className="recommendation-actions"><button className="button button-dark button-small" type="button" onClick={() => void updateRecommendationStatus(item, 'listened')}>Mark listened</button><button className="button button-text button-small" type="button" onClick={() => void updateRecommendationStatus(item, 'dismissed')}>Dismiss</button></div>}</article> })}{!recommendations.some((item) => item.recommendedTo !== otherUserId) && <div className="empty-state"><p>Nothing waiting on your side.</p><span>When the other person recommends an album, it'll appear here.</span></div>}</div>
-              </div>
-              <div><div className="section-heading"><div><p className="eyebrow">ACROSS THE AISLE</p><h2>Sent by you</h2></div></div>
-                <div className="recommendation-list">{recommendations.filter((item) => item.recommendedTo === otherUserId).map((item) => { const album = albums.find((entry) => entry.id === item.albumId); if (!album) return null; return <button className="recommendation-row sent-recommendation" type="button" key={item.id} onClick={() => setSelectedAlbum(album)}><Artwork album={album} /><span className="recommendation-row-copy"><strong>{album.title}</strong><small>{album.artist}</small><small>Sent {formatActivityDate(item.createdAt)}</small>{item.message && <small className="recommendation-message">“{item.message}”</small>}</span><span className={item.status === 'listened' ? 'tag tag-done' : item.status === 'dismissed' ? 'tag' : 'tag tag-pending'}>{item.status === 'listened' ? 'Listened' : item.status === 'dismissed' ? 'Dismissed' : 'Waiting'}</span></button> })}{!recommendations.some((item) => item.recommendedTo === otherUserId) && <div className="empty-state"><p>You haven't sent anything yet.</p><span>Choose an album above to pass it along.</span></div>}</div>
-              </div>
-            </div>
-          </section>
+            <RecommendationsPage
+              albums={albums}
+              recommendations={recommendations}
+              selectedUser={selectedUser}
+              otherUserId={otherUserId}
+              recommendAlbumId={recommendAlbumId}
+              recommendMessage={recommendMessage}
+              recommendBusy={recommendBusy}
+              recommendError={recommendError}
+              onRecommendAlbumChange={setRecommendAlbumId}
+              onRecommendMessageChange={setRecommendMessage}
+              onSendRecommendation={sendRecommendation}
+              onUpdateRecommendationStatus={(item, status) => {
+                void updateRecommendationStatus(item, status)
+              }}
+              onSelectAlbum={setSelectedAlbum}
+            />
           )}
 
           {page === 'collections' && (
-            <section className="subpage"><p className="eyebrow">A RECORD FOR EVERY MOOD</p><h1>Collections</h1><p className="page-intro">Little shelves within the bigger one. Gather albums around a feeling, a memory, or a passing obsession.</p><div className="collection-grid"><button className="collection-card collection-one" onClick={() => navigate('our-collection')}><span>01 / SHARED</span><h2>On repeat,<br /><em>together.</em></h2><small>Albums we've both spent time with</small></button><button className="collection-card collection-two" onClick={() => navigate('my-library')}><span>02 / YOUR SIDE</span><h2>Personal<br /><em>favorites.</em></h2><small>The records that stay with you</small></button><button className="collection-card collection-three" onClick={() => navigate('recommendations')}><span>03 / TO EXPLORE</span><h2>For a rainy<br /><em>afternoon.</em></h2><small>Things waiting to be discovered</small></button></div></section>
+            <CollectionsPage navigate={navigate} />
           )}
 
           {page === 'stats' && (
-            <section className="subpage"><p className="eyebrow">THE NUMBERS BEHIND THE NOISE</p><h1>By the numbers</h1><p className="page-intro">A few patterns from the music we've been sharing.</p><div className="stats-grid"><div className="stat-card"><span>ALBUMS CATALOGED</span><strong>{albums.length}</strong><small>Across both libraries</small></div><div className="stat-card"><span>SHARED ALBUMS</span><strong>{albums.filter((album) => album.mine && album.his).length}</strong><small>On both shelves</small></div><div className="stat-card"><span>AVERAGE YOUR RATING</span><strong>4.6</strong><small>Out of 5 stars</small></div><div className="stat-card"><span>AVERAGE HIS RATING</span><strong>4.4</strong><small>Out of 5 stars</small></div></div><div className="genre-panel"><div className="section-heading"><div><p className="eyebrow">A SHARED SOUND</p><h2>Genres in the archive</h2></div></div>{[['Indie rock',82],['Art rock',66],['Dream pop',52],['Shoegaze',38],['Post-punk',29]].map(([genre, value]) => <div className="genre-row" key={genre as string}><span>{genre}</span><div className="genre-track"><i style={{ width: `${value}%` }} /></div><small>{value}%</small></div>)}</div></section>
+            <StatsPage albums={albums} />
           )}
           </>}
         </div>

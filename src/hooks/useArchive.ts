@@ -435,7 +435,7 @@ export default function useArchive(
 
   const updateRecommendationStatus = async (
     recommendation: Recommendation,
-    status: 'listened' | 'dismissed',
+    status: 'listened' | 'dismissed' | 'pending',
   ) => {
     if (!supabase) return
 
