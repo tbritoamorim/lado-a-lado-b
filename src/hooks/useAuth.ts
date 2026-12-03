@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 
-export default function useAuth(onSignedOut: () => void) {
+export default function useAuth(onSignedOut?: () => void) {
   const [selectedUser, setSelectedUser] = useState<'Matheus' | 'Thiago' | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authBusy, setAuthBusy] = useState(false)
@@ -80,7 +80,7 @@ export default function useAuth(onSignedOut: () => void) {
           : null,
       )
 
-      if (!user) onSignedOut()
+      if (!user) onSignedOut?.()
     })
 
     return () => {
