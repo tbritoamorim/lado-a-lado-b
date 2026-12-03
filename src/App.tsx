@@ -28,6 +28,7 @@ import { catalogLyrics, navItems } from './constants'
 import { formatActivityDate } from './lib/format'
 import type { Page, SpotifyAlbumDetails, Album, ActivityEvent, Recommendation } from './types'
 import useAuth from './hooks/useAuth'
+import useTheme from './hooks/useTheme'
 
 function App() {
   const [page, setPage] = useState<Page>('home')
@@ -49,9 +50,7 @@ function App() {
   const [showAdd, setShowAdd] = useState(false)
   const [toast, setToast] = useState('')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
-  const [darkMode, setDarkMode] = useState(() => {
-    try { return window.localStorage.getItem('lado-ab-theme') === 'dark' } catch { return false }
-  })
+  const { darkMode, toggleTheme } = useTheme()
   const [featuredLyric] = useState(() => catalogLyrics[Math.floor(Math.random() * catalogLyrics.length)])
   const [spotifyAccount, setSpotifyAccount] = useState<{ displayName: string; id: string } | null>(null)
   const [spotifyResults, setSpotifyResults] = useState<any[]>([])
@@ -539,14 +538,6 @@ const {
     const unheardByMe = albums.filter((album) => !album.listenedByMe)
     const choices = unheardByBoth.length ? unheardByBoth : unheardByMe.length ? unheardByMe : albums
     setRandomAlbum(choices[Math.floor(Math.random() * choices.length)])
-  }
-
-  const toggleTheme = () => {
-    setDarkMode((current) => {
-      const next = !current
-      try { window.localStorage.setItem('lado-ab-theme', next ? 'dark' : 'light') } catch { /* storage may be unavailable */ }
-      return next
-    })
   }
 
   const renderLibrary = () => (
