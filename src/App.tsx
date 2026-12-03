@@ -7,8 +7,9 @@ import Artwork from './components/Artwork'
 import Rating from './components/Rating'
 import AlbumCard from './components/AlbumCard'
 import ArchiveSkeleton from './components/skeletons/ArchiveSkeleton'
-import matheusAvatar from './assets/avatars/matheus.jpg'
-import thiagoAvatar from './assets/avatars/thiago.jpg'
+import Sidebar from './components/layout/Sidebar'
+import Topbar from './components/layout/Topbar'
+import PageFooter from './components/layout/PageFooter'
 import { catalogLyrics, navItems } from './constants'
 import { formatActivityDate } from './lib/format'
 import type { Page, SpotifyAlbumDetails, Album, ActivityEvent, Recommendation } from './types'
@@ -188,35 +189,26 @@ function App() {
 
   return (
     <div className={darkMode ? 'app-shell dark-mode' : 'app-shell'}>
-      <aside className={mobileNavOpen ? 'sidebar sidebar-open' : 'sidebar'}>
-        <button className="brand-lockup" onClick={() => navigate('home')} type="button">
-          <span className="brand-mark"><span>A</span><i>/</i><span>B</span></span>
-          <span className="brand-name">Lado A <span>/</span> Lado B</span>
-          <span className="brand-caption">A SHARED MUSIC ARCHIVE</span>
-        </button>
-        <div className="sidebar-rule" />
-        <p className="nav-label">YOUR ARCHIVE</p>
-        <nav className="main-nav" aria-label="Main navigation">
-          {navItems.map((item) => <button key={item.id} className={page === item.id ? 'nav-item active' : 'nav-item'} onClick={() => navigate(item.id)}><Icon name={item.icon} size={18} /><span>{item.label}</span>{item.id === 'recommendations' && <span className="nav-count">{recommendations.filter((item) => item.recommendedTo !== otherUserId && item.status === 'pending').length}</span>}</button>)}
-        </nav>
-        <p className="nav-label secondary-nav-label">MORE TO EXPLORE</p>
-        <nav className="main-nav" aria-label="More navigation">
-          <button className={page === 'collections' ? 'nav-item active' : 'nav-item'} onClick={() => navigate('collections')}><Icon name="grid" size={18} /><span>Collections</span></button>
-          <button className={page === 'stats' ? 'nav-item active' : 'nav-item'} onClick={() => navigate('stats')}><Icon name="chart" size={18} /><span>Statistics</span></button>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="side-note"><span className="side-note-mark">✳</span><p>Good records are<br /><em>better when shared.</em></p></div>
-          <span className="sidebar-foot">EST. IN GOOD TASTE · 2026</span>
-        </div>
-      </aside>
+      <Sidebar
+        page={page}
+        navigate={navigate}
+        recommendations={recommendations}
+        otherUserId={otherUserId}
+        mobileNavOpen={mobileNavOpen}
+      />
 
       <main className="main-area">
         {databaseError && <div className="database-error" role="alert">{databaseError}</div>}
-        <header className="topbar">
-          <button className="mobile-menu" onClick={() => setMobileNavOpen((open) => !open)} aria-label="Toggle navigation"><Icon name="menu" /></button>
-          <div className="breadcrumbs"><span>THE ARCHIVE</span><span className="breadcrumb-slash">/</span><strong>{pageTitle.toUpperCase()}</strong></div>
-          <div className="topbar-actions"><span className="today-label">{today}</span><button className="profile-switch" onClick={switchUser} type="button" title="Switch profile"><span className="profile-avatar profile-avatar-mini profile-avatar-photo">{selectedUser === 'Matheus' ? <img src={matheusAvatar} alt="" /> : <img src={thiagoAvatar} alt="" />}</span><span>{selectedUser}</span></button><button className="theme-toggle" onClick={toggleTheme} type="button" aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}><Icon name={darkMode ? 'sun' : 'moon'} size={18} /></button><button className="button button-outline top-add" onClick={() => setShowAdd(true)}><Icon name="plus" size={16} /> Add album</button></div>
-        </header>
+        <Topbar
+          today={today}
+          pageTitle={pageTitle}
+          selectedUser={selectedUser}
+          darkMode={darkMode}
+          onToggleMobileNav={() => setMobileNavOpen((open) => !open)}
+          onSwitchUser={switchUser}
+          onToggleTheme={toggleTheme}
+          onAddAlbum={() => setShowAdd(true)}
+        />
 
         <div className="page-content">
           {databaseLoading ? <ArchiveSkeleton page={page} /> : <>
@@ -291,7 +283,7 @@ function App() {
           )}
           </>}
         </div>
-        <footer className="page-footer"><span>LADO A / LADO B</span><span>MADE OF MUSIC & MEMORY</span><span>VOL. 01 — 2026</span></footer>
+        <PageFooter />
       </main>
 
       {(selectedAlbum || randomAlbum || showAdd) && (
